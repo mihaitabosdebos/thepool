@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stay Awhile</title>
+
+<style>
+:root {
+  /* Initial Dark Theme Colors */
+  --bg-color-1: #4c1d95;
+  --bg-color-2: #1e1b4b;
+  --bg-color-3: #0f172a;
+  --galaxy-1: rgba(168, 85, 247, 0.25);
+  --galaxy-2: rgba(99, 102, 241, 0.2);
+}
+
+/* The "Hope & Love" Theme Colors - Triggered at the end */
+.brighten {
+  --bg-color-1: #9d174d; /* Deep Rose */
+  --bg-color-2: #4c1d95; /* Soft Violet */
+  --bg-color-3: #831843; /* Warm Wine */
+  --galaxy-1: rgba(251, 191, 36, 0.3); /* Golden Glow */
+  --galaxy-2: rgba(244, 114, 182, 0.4); /* Pink Mist */
+}
+
+body {
+  margin: 0;
+  overflow: hidden;
+  font-family: 'Segoe UI', Arial, sans-serif;
+  color: white;
+  background: black;
+  user-select: none;
+}
+
+/* WATER BACKGROUND */
+.water {
+  position: fixed;
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(circle at 30% 30%, var(--bg-color-1), transparent),
+              radial-gradient(circle at 70% 60%, var(--bg-color-2), transparent),
+              radial-gradient(circle at 50% 80%, var(--bg-color-3), transparent);
+  animation: flow 20s ease-in-out infinite alternate;
+  z-index: -3;
+  transition: all 5s ease-in-out; /* Smooth color bloom */
+}
+
+@keyframes flow {
+  0% { transform: translate(-10%, -10%) scale(1); }
+  100% { transform: translate(5%, 5%) scale(1.1); }
+}
+
+/* GALAXY LAYER */
+.galaxy {
+  position: fixed;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle, var(--galaxy-1), transparent),
+              radial-gradient(circle at 70% 30%, var(--galaxy-2), transparent);
+  filter: blur(30px);
+  opacity: 0.8;
+  z-index: -2;
+  transition: all 5s ease-in-out;
+}
+
+/* SCREENS */
+.screen {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  padding: 20px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  text-align: center;
+  box-sizing: border-box;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 1.5s ease;
+}
+
+.active {
+  opacity: 1;
+  pointer-events: all;
+}
+
+/* TEXT STYLE */
+h1, h2 {
+  max-width: 700px;
+  letter-spacing: 1.5px;
+  line-height: 1.5;
+  font-weight: 300;
+}
+
+h1 {
+  font-size: clamp(28px, 6vw, 48px);
+  text-shadow: 0 0 25px rgba(168, 85, 247, 0.8);
+}
+
+.glow {
+  text-shadow: 0 0 30px #f472b6, 0 0 60px rgba(251, 191, 36, 0.5);
+  transition: text-shadow 4s ease;
+}
+
+/* BUTTONS */
+button {
+  margin-top: 30px;
+  padding: 14px 32px;
+  border-radius: 40px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(15px);
+  color: white;
+  font-size: 16px;
+  cursor: pointer;
+  transition: all 0.4s ease;
+  z-index: 10;
+}
+
+button:hover {
+  transform: scale(1.05);
+  background: rgba(255, 255, 255, 0.15);
+  box-shadow: 0 0 20px rgba(168, 85, 247, 0.4);
+}
+
+/* OPTIMIZED RIPPLE */
+.ripple {
+  position: fixed;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.4), transparent 70%);
+  transform: translate(-50%, -50%) scale(0);
+  pointer-events: none;
+  will-change: transform, opacity;
+  animation: ripple 1.2s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+  z-index: 1;
+}
+
+@keyframes ripple {
+  to { transform: translate(-50%, -50%) scale(12); opacity: 0; }
+}
+
+/* WATER DROPLETS */
+.drop {
+  position: fixed;
+  width: 2px;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.4);
+  border-radius: 50%;
+  animation: rise linear forwards;
+  pointer-events: none;
+}
+
+@keyframes rise {
+  from { transform: translateY(105vh); opacity: 1; }
+  to { transform: translateY(-10vh); opacity: 0; }
+}
+
+#noBtn { position: absolute; transition: top 0.3s, left 0.3s; }
+</style>
+</head>
+
+<body onclick="createRipple(event)">
+
+<div id="waterBg" class="water"></div>
+<div id="galaxyBg" class="galaxy"></div>
+
+<div id="s1" class="screen active">
+  <h1 id="text"></h1>
+  <button onclick="next(1)">okay</button>
+</div>
+
+<div id="s2" class="screen">
+  <h2 id="text"></h2>
+  <button onclick="next(2)">...</button>
+</div>
+
+<div id="s3" class="screen">
+  <h2 id="text"></h2>
+  <button onclick="next(3)">stay</button>
+</div>
+
+<div id="s4" class="screen">
+  <h2 id="text"></h2>
+  <button onclick="next(4)">keep going</button>
+</div>
+
+<div id="s5" class="screen">
+  <h2 id="text"></h2>
+  <button onclick="yes()">i'll wait until the last bus</button>
+  <button id="noBtn" onmouseover="moveBtn()">no</button>
+</div>
+
+<div id="final" class="screen">
+  <h1 id="text" class="glow"></h1>
+</div>
+
+<audio id="music" loop>
+  <source src="the-pool.mp3" type="audio/mpeg">
+</audio>
+<audio id="finalMusic" loop>
+  <source src="final-song.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+const texts = [
+  "hey... come closer",
+  "it's quiet... just us",
+  "floating... no rush",
+  "we could stay like this... forever",
+  "stay here with me?",
+  "good... stay, and the darkness will brighten 💜"
+];
+
+let current = 0;
+
+function typeText(el, text){
+  el.innerHTML = "";
+  let i = 0;
+  const interval = setInterval(()=>{
+    el.innerHTML += text.charAt(i);
+    i++;
+    if(i >= text.length) clearInterval(interval);
+  }, 60);
+}
+
+function showScreen(index){
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  if(index === 5){
+    document.getElementById("final").classList.add("active");
+    typeText(document.querySelector("#final #text"), texts[5]);
+  } else {
+    const screen = document.getElementById("s"+(index+1));
+    screen.classList.add("active");
+    typeText(screen.querySelector("#text"), texts[index]);
+  }
+}
+
+function next(step){
+  current = step;
+  showScreen(current);
+  startMusic();
+}
+
+function yes(){
+  current = 5;
+  showScreen(5);
+  
+  // Transition background to "Hope & Love" theme
+  document.body.classList.add("brighten");
+  
+  const m1 = document.getElementById("music");
+  const m2 = document.getElementById("finalMusic");
+  
+  // Smoothly fade out the first song
+  let fadeOut = setInterval(() => {
+    if (m1.volume > 0.01) {
+      m1.volume -= 0.01;
+    } else {
+      m1.pause();
+      clearInterval(fadeOut);
+    }
+  }, 100);
+
+  // Play the new song
+  m2.volume = 0.2;
+  m2.play().catch(e => console.log("Audio waiting for interaction"));
+}
+
+function createRipple(e){
+  const r = document.createElement("div");
+  r.className = "ripple";
+  r.style.left = e.clientX + "px";
+  r.style.top = e.clientY + "px";
+  document.body.appendChild(r);
+  
+  // Remove element from DOM after animation to keep it fast
+  setTimeout(() => r.remove(), 1200);
+}
+
+let dropsStarted = false;
+function startDrops(){
+  if(dropsStarted) return;
+  dropsStarted = true;
+  // Interval increased to 300ms for better performance
+  setInterval(()=>{
+    const d = document.createElement("div");
+    d.className = "drop";
+    d.style.left = Math.random()*100 + "vw";
+    d.style.animationDuration = (Math.random()*3+4)+"s";
+    document.body.appendChild(d);
+    setTimeout(()=>d.remove(), 7000);
+  }, 300);
+}
+
+function moveBtn(){
+  const btn = document.getElementById("noBtn");
+  // Keep the button within a visible range (15% to 85%)
+  btn.style.top = (Math.random() * 70 + 15) + "%";
+  btn.style.left = (Math.random() * 70 + 15) + "%";
+}
+
+let started = false;
+function startMusic(){
+  if(started) return;
+  started = true;
+  const m = document.getElementById("music");
+  m.volume = 0.15;
+  m.play().catch(()=>{});
+  startDrops();
+}
+
+// Kick off the first screen text
+typeText(document.querySelector("#s1 #text"), texts[0]);
+</script>
+
+</body>
+</html>
